@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DutyChart Pro</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14532d">
+<style>
+:root{--bg:#f3f6f3;--card:#fff;--ink:#16211a;--line:#c5d1c8;--g:#14532d;--a:#ffbf00}
+.dark{--bg:#0f1712;--card:#18231c;--ink:#e6eee8;--line:#34453a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:14px 16px;border-bottom:6px solid var(--a);display:flex;justify-content:space-between;align-items:center}h1{font:700 24px Cambria,serif;margin:0}
+main{max-width:1100px;margin:auto;padding:14px}section{margin-bottom:18px}
+textarea,input{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}textarea{min-height:240px}
+button,.btn{background:var(--g);color:#fff;border:0;border-radius:8px;padding:12px 16px;font:600 15px system-ui;margin:6px 6px 0 0;display:inline-block;text-decoration:none}
+.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;min-width:900px;width:100%}th{background:#00af50;color:#000}th,td{border:1px solid var(--line);padding:2px}td input{border:0;padding:8px}td button{padding:6px 10px;margin:1px}
+#warn{color:#b45309}#msg{font-weight:600;min-height:1.4em}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>DutyChart Pro</h1><button id="theme" class="alt" style="color:#fff">Light / Dark</button></header>
+<main>
+<section><label for="text">Paste today’s duty report</label><textarea id="text"></textarea>
+<label><input type="checkbox" id="fill" style="width:auto"> Fill empty GP / Location cells with the report’s GP name</label><br>
+<button id="preview">Preview data</button><button id="clear" class="alt">Clear data</button></section>
+<section id="edit" hidden><label>Excel title<input id="title"></label><ul id="warn"></ul>
+<div class="scroll"><table><thead><tr><th>SL<th>Duty / Post<th>Shifting<th>Name of CV<th>Mobile Number<th>GP / Location<th>Move / delete</tr></thead><tbody id="body"></tbody></table></div>
+<button id="add" class="alt">Add employee</button><button id="gen">Generate Excel</button><a id="dl" class="btn" hidden>Download Excel</a></section>
+<p id="msg" role="status"></p>
+<section><p>Template: <b id="tname"></b></p><label class="btn alt">Upload or replace sample Excel<input type="file" id="file" accept=".xlsx" hidden></label><button id="reset" class="alt">Reset to default template</button></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script><script src="template.js"></script><script src="core.js"></script><script src="app.js"></script>
+</body></html>
