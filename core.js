@@ -16,15 +16,22 @@ function parse(text){
   if(m=l.match(/^(?:location|gp\s*\/\s*location|gp)\s*[:\-]\s*(.*)$/i)){loc=m[1];continue}
   if(SHIFT.test(l)){shift=l.replace(/^shift(ing)?\s*[:\-]\s*/i,'').replace(/[\s:\-]+$/,'');continue}
   const bullet=/^[•▪●➤→\-]\s*(?=\D)/.test(l);
-  const numbered=/^\d{1,3}\s*[.)](?!\d)\s*/.test(l);
-  const body=l.replace(/^(\d{1,3}\s*[.)](?!\d)|[•▪●➤→\-])\s*/,'');
+  const numbered=/^\d{1,3}\s*(\)|\.(?!\d))\s*/.test(l);
+  const body=l.replace(/^(\d{1,3}\s*(\)|\.(?!\d))|[•▪●➤→\-])\s*/,'');
   const ph=body.match(/(?:^|[\s:,(\-–])(\+?\d[\d\s-]{6,}\d)\)?$/);
   if(numbered||bullet&&duty||ph||/^CV\b/i.test(body)){
    const name=(ph?body.slice(0,ph.index):body).replace(/[\s:,(\-–]+$/,'').replace(/(\b(mob(ile)?|ph(one)?|contact)(\s*no)?\.?)?[\s:,(\-–]*$/i,'').replace(/[\s:,(\-–]+$/,'');
    out.rows.push({duty,shift,name,mobile:ph?ph[1].replace(/[\s-]/g,''):'',loc});used=true;
   }else{lone();duty=l.replace(/\s*:$/,'');shift='';loc='';used=false;sec++}
  }
- lone();return out;
+ lone();
+ out.gp=out.gp.replace(/[\s\-–:,]+$/,'');
+ for(const r of out.rows)if(!r.shift){
+  const w=[...new Set((r.duty.match(/\b(morning|evening|night|noon|afternoon)\b/gi)||[]).map(x=>x[0].toUpperCase()+x.slice(1).toLowerCase()))];
+  const t=r.duty.match(/\btime\s*[:\-–]?\s*(\d{1,2}([:.]\d{2})?\s*[ap]\.?m\.?(\s*(-|–|to)\s*\d{1,2}([:.]\d{2})?\s*[ap]\.?m\.?)?)/i);
+  r.shift=[w.join(' / '),t&&t[1]].filter(Boolean).join(' ')}
+ if(!out.date){const d=new Set(out.rows.map(r=>{const m=r.duty.match(/date\s*[:\-–]?\s*(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/i);return m?[m[1].padStart(2,'0'),m[2].padStart(2,'0'),'20'+m[3].slice(-2)].join('.'):''}).filter(Boolean));if(d.size==1)out.date=[...d][0]}
+ return out;
 }
 function check(rows){
  const w=[],seen={};
@@ -66,6 +73,10 @@ async function build(ExcelJS,buf,title,rows){
   row.getCell(col.mobile).numFmt='@';
   const len=(x.name||'').length;row.height=len>38?32:(s.getRow(h+1).height||18);
  });
+ const perLine=Math.max(8,(ws.getColumn(col.duty).width||30)*.8);
+ for(let i=0,j;i<rows.length;i=j){for(j=i+1;j<rows.length&&rows[j].duty===rows[i].duty;j++);
+  const need=(Math.ceil((rows[i].duty||'').length/perLine)*20+4)/(j-i);
+  for(let k=i;k<j;k++){const row=ws.getRow(h+1+k);row.height=Math.max(row.height,need)}}
  // merge only neighbouring rows of the same duty (and same shift)
  const merge=(k,key)=>{for(let i=0,j;i<rows.length;i=j){for(j=i+1;j<rows.length&&key(rows[j])===key(rows[i]);j++);
   if(j-i>1&&rows[i][k])ws.mergeCells(h+1+i,col[k],h+j,col[k])}};
